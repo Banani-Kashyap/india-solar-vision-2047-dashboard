@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>India Solar Manufacturing: Vision 2047 Dashboard</title>
+<meta name="description" content="Interactive outlook for India's solar value chain to 2047: installations, manufacturing, investment, jobs, trade and panel waste.">
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
+<style>
+:root{--ink:#1f2328;--muted:#5b6470;--line:#e4e7eb;--bg:#f6f7f9;--card:#fff;--vision:#2E6DB4;--cp:#8FB3E0;
+--mod:#D9622B;--cell:#1B7F86;--waf:#C8961E;--poly:#6A4C93;--anc:#8A7560}
+*{box-sizing:border-box}body{margin:0;font-family:"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#fff;border-bottom:1px solid var(--line);padding:22px 32px 0}
+h1{margin:0;font-size:22px;font-weight:650}.sub{color:var(--muted);font-size:14px;margin:6px 0 16px}
+nav{display:flex;gap:4px;flex-wrap:wrap}nav button{border:0;background:none;padding:10px 14px;font-size:14px;color:var(--muted);
+cursor:pointer;border-bottom:3px solid transparent}nav button.on{color:var(--ink);border-bottom-color:var(--vision);font-weight:600}
+main{max-width:1240px;margin:0 auto;padding:24px 32px 48px}.bar{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.toggle{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+.toggle button{border:0;background:none;padding:8px 14px;font-size:13px;cursor:pointer;color:var(--muted)}
+.toggle button.on{background:var(--vision);color:#fff}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:18px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.kpi b{display:block;font-size:26px;font-weight:650}.kpi span{color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(520px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.card h3{margin:0 0 2px;font-size:15px}.card p{margin:0 0 8px;color:var(--muted);font-size:12.5px}
+.chart{height:340px}.tall{height:420px}section{display:none}section.on{display:block}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600}footer{color:var(--muted);font-size:12px;max-width:1240px;margin:0 auto;padding:0 32px 32px;line-height:1.6}
+@media(max-width:640px){.grid{grid-template-columns:1fr}main,header{padding-left:16px;padding-right:16px}}
+</style>
+</head>
+<body>
+<header>
+<h1>India Solar Manufacturing: Vision 2047</h1>
+<div class="sub">Installations, factories, investment, jobs, trade and panel waste, FY2026 to FY2047</div>
+<nav id="nav"></nav>
+</header>
+<main>
+<div class="bar"><div id="note" style="color:var(--muted);font-size:13px"></div>
+<div class="toggle" id="scen"><button data-s="vision" class="on">Vision 2047 Pathway</button><button data-s="current_policy">Current Policy Scenario</button></div></div>
+
+<section id="overview">
+<div class="kpis" id="kpis"></div>
+<div class="grid"><div class="card"><h3>Installed solar</h3><p>GW AC, financial years. Official to March 2026, ISMA estimates after.</p><div class="chart" id="c_ov_inst"></div></div>
+<div class="card"><h3>Cumulative domestic manufacturing, Vision 2047 Pathway</h3><p>GW. FY2026 capacity plus all domestic output from FY2027.</p><div class="chart" id="c_ov_cum"></div></div></div>
+</section>
+
+<section id="installed">
+<div class="grid"><div class="card"><h3>Installed solar on both pathways</h3><p>GW AC</p><div class="chart" id="c_inst"></div></div>
+<div class="card"><h3>Solar added each year</h3><p>GW AC, including replacement of 25-year-old panels</p><div class="chart" id="c_add"></div></div>
+<div class="card"><h3>What drives solar demand in 2047</h3><p>Installed GW in FY2047 by use</p><div class="chart" id="c_drv"></div></div></div>
+</section>
+
+<section id="manufacturing">
+<div class="grid"><div class="card"><h3>Manufacturing capacity by stage</h3><p>GW a year, Vision 2047 Pathway</p><div class="chart tall" id="c_cap"></div></div>
+<div class="card"><h3>Cumulative output against installed solar</h3><p>GW, Vision 2047 Pathway</p><div class="chart tall" id="c_cum"></div></div></div>
+</section>
+
+<section id="investment">
+<div class="kpis" id="kpis_inv"></div>
+<div class="grid"><div class="card"><h3>Factory investment by stage</h3><p>USD billion a year, FY2026 prices</p><div class="chart tall" id="c_inv"></div></div>
+<div class="card"><h3>Cumulative investment</h3><p>USD billion</p><div class="chart tall" id="c_invcum"></div></div></div>
+</section>
+
+<section id="jobs">
+<div class="grid"><div class="card"><h3>Direct jobs by stage</h3><p>Vision 2047 Pathway</p><div class="chart tall" id="c_jobs"></div></div>
+<div class="card"><h3>Total manufacturing jobs</h3><p>Lakh, direct and with 1.9 indirect jobs per direct job</p><div class="chart tall" id="c_jobtot"></div></div></div>
+</section>
+
+<section id="trade">
+<div class="grid"><div class="card"><h3>Solar import bill</h3><p>USD billion a year. Actual (DGCI&amp;S) to FY2026, projected at constant 2025 prices</p><div class="chart tall" id="c_bill"></div></div>
+<div class="card"><h3>Imported share of what Indian plants use</h3><p>% of need at each stage</p><div class="chart tall" id="c_dep"></div></div></div>
+</section>
+
+<section id="sustainability">
+<div class="grid"><div class="card"><h3>Retired solar panels each year</h3><p>Thousand tonnes. Band runs from regular loss to early loss</p><div class="chart tall" id="c_waste"></div></div></div>
+</section>
+
+<section id="benchmarks">
+<div class="card"><h3>Model values against official and institutional benchmarks</h3><p>Past figures are official. Future figures are ISMA-SAMA estimates, not Government forecasts.</p><table id="bench"></table></div>
+</section>
+</main>
+<footer>Sources: MNRE; PIB; Lok Sabha; DGCI&amp;S TradeStat; NITI Aayog; IEA; IEA PVPS; IRENA; ISMA estimates.
+Financial years end on 31 March. Installed capacity in GW AC, manufacturing in GW DC.
+Installed capacity uses the October 2026 path (313 GW in FY2030); investment, jobs, trade and waste use the earlier manufacturing run.</footer>
+
+<script>
+const D = {"history":{"fy":[2014,2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026],"gw":[2.82,3.99,7.12,12.78,22.35,29.1,35.61,41.24,54.0,66.78,81.81,105.65,150.26]},"installed":{"vision":{"fy":[2026,2027,2028,2029,2030,2031,2032,2033,2034,2035,2036,2037,2038,2039,2040,2041,2042,2043,2044,2045,2046,2047],"gw":[150.3,191.8,232.2,272.6,313.0,363.2,423.2,493.0,572.5,661.8,760.9,869.7,988.3,1113.9,1250.9,1389.8,1529.9,1670.1,1816.8,1967.6,2123.2,2275.3],"added":[44.6,41.5,40.4,40.4,40.4,50.2,60.0,69.8,79.5,89.3,99.1,108.8,118.6,128.4,138.2,142.0,145.8,149.7,153.5,157.3,161.2,164.9]},"current_policy":{"fy":[2026,2027,2028,2029,2030,2031,2032,2033,2034,2035,2036,2037,2038,2039,2040,2041,2042,2043,2044,2045,2046,2047],"gw":[150.3,181.8,213.6,245.7,278.0,314.2,354.2,398.0,445.6,497.0,552.2,611.2,674.0,737.8,807.0,878.6,951.8,1025.4,1105.9,1191.0,1281.2,1368.3],"added":[44.6,31.5,31.8,32.1,32.3,36.2,40.0,43.8,47.6,51.4,55.2,59.0,62.8,66.6,70.4,74.7,78.9,83.1,87.3,91.6,95.8,99.9]}},"drivers":{"name":["Today's uses growing","Green hydrogen","Electric vehicles","Industry going electric","Data centres","Electric cooking","Electric tractors"],"vision":[1862,212,67,63,52,14,5],"current_policy":[1157,99,38,35,29,8,3]},"capacity":{"fy":[2026,2027,2028,2029,2030,2031,2032,2033,2034,2035,2036,2037,2038,2039,2040,2041,2042,2043,2044,2045,2046,2047],"modules":[172.0,173.5,175.0,176.5,178.0,179.5,181.0,182.5,184.0,185.5,201.3,216.7,232.0,247.2,262.4,275.8,289.9,304.8,320.3,336.6,353.9,371.7],"cells":[27.0,103.0,109.0,113.0,120.0,120.0,126.0,140.7,152.5,165.7,179.2,192.4,205.7,219.2,232.9,245.4,258.5,272.5,287.1,302.2,318.3,334.6],"wafers":[2.0,6.0,16.0,32.0,52.0,68.0,86.0,104.8,130.1,149.1,163.5,174.9,185.0,195.8,206.9,217.1,228.1,240.2,253.0,266.7,281.7,297.4],"polysilicon":[0.0,0.0,0.0,6.0,31.0,36.0,44.0,56.0,72.0,95.0,126.0,163.3,176.0,187.0,197.0,206.0,215.0,224.0,233.0,242.0,251.0,260.1]},"cumulative":{"2026":[150,172,27,2,0],"2030":[313,355,205,56,20],"2047":[2275,3484,3128,2630,2200]},"investment":{"vision":{"fy":[2027,2028,2029,2030,2031,2032,2033,2034,2035,2036,2037,2038,2039,2040,2041,2042,2043,2044,2045,2046,2047],"cells":[6.14,0.39,0.43,0.76,0.87,0.72,0.63,0.58,0.79,1.0,0.98,0.96,0.94,0.91,0.9,0.94,0.98,1.02,1.07,1.12,1.14],"ingots_wafers":[0.43,0.66,1.21,1.8,2.18,2.16,1.79,1.33,1.19,1.18,1.05,0.97,0.93,0.89,0.88,0.91,0.94,0.98,1.03,1.08,1.1],"modules_csi":[0.0,0.0,0.0,0.0,0.03,0.06,0.05,0.05,0.09,0.12,0.12,0.11,0.11,0.11,0.11,0.11,0.11,0.11,0.11,0.11,0.11],"modules_thin_film":[0.39,0.26,0.26,0.26,0.3,0.36,0.38,0.4,0.48,0.57,0.61,0.64,0.67,0.72,0.76,0.81,0.85,0.9,0.95,1.0,1.02],"polysilicon":[0.13,0.64,0.72,0.67,0.24,0.28,0.71,1.23,1.7,1.66,1.41,1.11,0.84,0.65,0.53,0.48,0.45,0.44,0.44,0.44,0.44],"solar_glass":[0.8,0.49,0.49,0.44,0.39,0.4,0.4,0.41,0.56,0.71,0.72,0.73,0.74,0.66,0.57,0.57,0.58,0.59,0.6,0.61,0.62]},"current_policy":{"fy":[2027,2028,2029,2030,2031,2032,2033,2034,2035,2036,2037,2038,2039,2040,2041,2042,2043,2044,2045,2046,2047],"cells":[5.68,0.0,0.0,0.0,0.0,0.0,0.0,0.31,0.63,0.61,0.54,0.47,0.4,0.33,0.27,0.23,0.35,0.54,0.59,0.61,0.63],"ingots_wafers":[0.25,0.3,0.42,0.85,1.36,1.51,1.4,1.15,0.94,0.77,0.63,0.52,0.43,0.33,0.24,0.19,0.31,0.5,0.55,0.57,0.58],"modules_csi":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.02,0.06,0.06,0.06,0.06],"modules_thin_film":[0.39,0.26,0.26,0.23,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.28,0.38,0.42,0.44,0.45],"polysilicon":[0.13,0.64,0.68,0.58,0.1,0.09,0.09,0.1,0.14,0.41,0.68,0.89,0.8,0.65,0.48,0.4,0.36,0.36,0.33,0.3,0.29],"solar_glass":[0.0,0.0,0.0,0.0,0.0,0.0,0.08,0.26,0.38,0.4,0.4,0.41,0.41,0.35,0.29,0.29,0.3,0.3,0.3,0.3,0.3]}},"jobs":{"fy":[2026,2027,2028,2029,2030,2031,2032,2033,2034,2035,2036,2037,2038,2039,2040,2041,2042,2043,2044,2045,2046,2047],"modules":[94015,97770,101524,105279,109033,112788,120811,129249,137899,146828,161238,175988,191220,206679,222595,239396,256932,275306,294350,314167,334868,356373],"cells":[12298,48790,53615,57638,63391,72405,80462,88008,95382,102790,114095,125678,137587,149744,162273,174733,187906,201967,216793,232645,249398,267246],"wafers":[638,1558,3546,7712,15272,25973,38497,50386,60331,68312,77591,86276,94754,103174,111702,120223,129235,138701,148796,159487,170851,182969],"polysilicon":[0,0,0,1836,9826,11476,13382,15562,18211,28756,42222,56014,68605,79633,89311,97847,106159,114481,123076,132040,141429,151403],"glass":[14080,16944,19849,23096,26789,28537,30312,32113,33942,35798,39004,42218,45524,48840,52251,54772,57378,59982,62672,65363,68099,70925],"frames":[11264,13555,15879,18477,21431,22830,24249,25690,27153,28639,31203,33774,36419,39072,41801,43818,45902,47985,50138,52290,54479,56740],"junction_boxes":[5632,6778,7940,9239,10715,11415,12125,12845,13577,14319,15602,16887,18210,19536,20900,21909,22951,23993,25069,26145,27239,28370],"direct":[137927,185395,202354,223277,256457,285423,319838,353853,386495,425442,480955,536835,592320,646677,700833,752698,806462,862414,920894,982138,1046363,1114027],"total":[399990,537646,586827,647504,743727,827726,927530,1026175,1120835,1233781,1394770,1556823,1717727,1875363,2032414,2182826,2338741,2501002,2670592,2848200,3034453,3230679]},"trade":{"actual_fy":[2018,2019,2020,2021,2022,2023,2024,2025,2026],"actual":[3.93,2.18,1.73,0.61,4.66,2.47,6.54,3.95,4.44],"fy":[2027,2028,2029,2030,2031,2032,2033,2034,2035,2036,2037,2038,2039,2040,2041,2042,2043,2044,2045,2046,2047],"vision":[1.847,2.001,2.102,1.91,1.672,1.429,1.242,1.111,0.839,0.583,0.375,0.224,0.12,0.053,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"current_policy":[1.396,1.228,0.99,0.7,0.501,0.429,0.321,0.312,0.298,0.282,0.263,0.241,0.218,0.195,0.169,0.145,0.124,0.106,0.09,0.075,0.063]},"dependence":{"vision":{"fy":[2027,2028,2029,2030,2031,2032,2033,2034,2035,2036,2037,2038,2039,2040,2041,2042,2043,2044,2045,2046,2047],"cells":[0.0,0.9,5.8,7.5,3.2,0.6,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"polysilicon":[100.0,100.0,71.0,19.7,45.5,57.1,62.0,63.1,48.9,34.4,21.3,11.9,6.0,2.5,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"wafers":[95.4,91.1,81.1,66.8,49.8,33.2,19.1,9.5,4.1,0.7,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]},"current_policy":{"fy":[2027,2028,2029,2030,2031,2032,2033,2034,2035,2036,2037,2038,2039,2040,2041,2042,2043,2044,2045,2046,2047],"cells":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"polysilicon":[100.0,100.0,43.2,0.0,12.1,43.6,47.1,41.9,36.8,32.0,27.6,23.5,19.9,16.7,14.0,11.6,9.6,7.9,6.5,5.3,4.3],"wafers":[95.2,90.5,82.1,68.7,39.9,15.7,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]}},"waste":{"vision":{"fy":[2026,2027,2028,2029,2030,2031,2032,2033,2034,2035,2036,2037,2038,2039,2040,2041,2042,2043,2044,2045,2046,2047],"lo":[5,8,13,19,28,40,56,77,105,141,186,243,313,400,504,629,777,950,1152,1383,1645,1937],"hi":[57,75,99,131,172,222,284,357,442,541,652,778,918,1074,1244,1429,1629,1844,2073,2317,2574,2843]},"current_policy":{"fy":[2026,2027,2028,2029,2030,2031,2032,2033,2034,2035,2036,2037,2038,2039,2040,2041,2042,2043,2044,2045,2046,2047],"lo":[5,8,13,19,28,40,55,76,102,136,177,228,288,360,443,539,648,770,905,1053,1213,1385],"hi":[57,75,98,126,161,201,247,300,360,426,498,577,664,758,859,968,1084,1207,1339,1478,1624,1776]}},"benchmarks":[{"indicator":"Installed solar","year":2030,"benchmark":"292 GW goal","model_value":"Vision 313; CP 278","source":"PIB PRID 2123490","reading":"Goal sits between the pathways"},{"indicator":"Installed solar","year":2050,"benchmark":"CPS 1430-1650; NZS 2400-2500 GW","model_value":"FY2047 Vision 2275; CP 1368","source":"NITI Aayog Vol. 10 Table 1.1","reading":"Both below the 2050 ranges, three years earlier"},{"indicator":"Module capacity","year":2030,"benchmark":"150 GW goal","model_value":"172 GW","source":"PIB PRID 2116602","reading":"Held at FY2026 level"},{"indicator":"Cell capacity","year":2030,"benchmark":"100 GW goal","model_value":"120 GW","source":"PIB PRID 2116602","reading":"Ahead of goal"},{"indicator":"Wafer capacity","year":2030,"benchmark":"40 GW goal","model_value":"52 GW (313 run); 41 GW (23 Oct run)","source":"PIB PRID 2116602","reading":"Ahead of goal"},{"indicator":"Plant cost full chain","year":2026,"benchmark":"USD 166-270 m/GW (PLI awards)","model_value":"USD 237 m/GW","source":"PIB PRID 1911380, 1983805","reading":"Inside range"},{"indicator":"Cumulative panel waste","year":2030,"benchmark":"106 kt (regular); 722 kt (early)","model_value":"81 kt; 680 kt","source":"MNRE-CEEW 2024","reading":"Cohorts differ slightly"},{"indicator":"India share of world modules","year":2030,"benchmark":"10% (IEA STEPS)","model_value":"14.0% (CP 5.9%)","source":"IEA ETP 2026","reading":"Calendar vs financial year"},{"indicator":"PLI direct jobs per GW","year":2026,"benchmark":"about 352 jobs/GW reported","model_value":"802 jobs/GW of modules (model)","source":"PIB PRID 2287008","reading":"Model uses jobs expected at award"}]};
+const C = {vision:'#2E6DB4', cp:'#8FB3E0', hist:'#1f2328', modules:'#D9622B', cells:'#1B7F86', wafers:'#C8961E',
+  polysilicon:'#6A4C93', glass:'#8A7560', frames:'#A8927C', junction_boxes:'#C4B3A2', installed:'#2E6DB4',
+  modules_csi:'#D9622B', modules_thin_film:'#E89A6F', ingots_wafers:'#C8961E', solar_glass:'#8A7560'};
+const LBL = {modules:'Modules', cells:'Cells', wafers:'Ingots and wafers', polysilicon:'Polysilicon', glass:'Glass',
+  frames:'Frames', junction_boxes:'Junction boxes', ingots_wafers:'Ingots and wafers', modules_csi:'Modules, c-Si',
+  modules_thin_film:'Thin film', solar_glass:'Solar glass', vision:'Vision 2047 Pathway', current_policy:'Current Policy Scenario'};
+const fmt = n => Number(n).toLocaleString('en-IN');
+let S = 'vision';
+const charts = {};
+const base = {textStyle:{fontFamily:'Segoe UI, Inter, Roboto, sans-serif'}, grid:{left:56,right:20,top:64,bottom:36},
+  tooltip:{trigger:'axis'}, legend:{top:0,icon:'roundRect',itemWidth:14,itemHeight:8}};
+const axisY = n => ({type:'value', name:n, nameTextStyle:{align:'left'}, splitLine:{lineStyle:{color:'#eef0f2'}}});
+const axisX = d => ({type:'category', data:d.map(y=>'FY'+y), axisTick:{show:false}});
+function draw(id, opt){ const el=document.getElementById(id); if(!el.offsetParent) return;
+  if(!charts[id]) charts[id]=echarts.init(el); charts[id].setOption(Object.assign({}, base, opt), true); }
+
+const tabs = [['overview','Overview'],['installed','Installed solar'],['manufacturing','Manufacturing'],['investment','Investment'],
+  ['jobs','Jobs'],['trade','Trade'],['sustainability','Panel waste'],['benchmarks','Benchmarks']];
+const nav = document.getElementById('nav');
+tabs.forEach(([k,l],i)=>{const b=document.createElement('button');b.textContent=l;b.dataset.k=k;if(!i)b.className='on';nav.appendChild(b);});
+nav.onclick = e => { if(!e.target.dataset.k) return; nav.querySelectorAll('button').forEach(b=>b.classList.toggle('on', b===e.target));
+  document.querySelectorAll('section').forEach(s=>s.classList.toggle('on', s.id===e.target.dataset.k)); render(); };
+document.getElementById('overview').classList.add('on');
+document.getElementById('scen').onclick = e => { if(!e.target.dataset.s) return; S=e.target.dataset.s;
+  document.querySelectorAll('#scen button').forEach(b=>b.classList.toggle('on', b===e.target)); render(); };
+
+function kpis(el, items){ document.getElementById(el).innerHTML = items.map(([v,l])=>`<div class="kpi"><b>${v}</b><span>${l}</span></div>`).join(''); }
+
+function render(){
+  const I = D.installed[S], vis = S==='vision';
+  document.getElementById('note').textContent = vis ? 'All demand programmes delivered in full after 2030.' :
+    "Existing programmes continue at today's pace towards the 2030 plan.";
+  const allFy = [...D.history.fy, ...I.fy.slice(1)];
+  const inv = D.investment[S]; const stages = Object.keys(inv).filter(k=>k!=='fy');
+  const invTotal = stages.reduce((s,k)=>s+inv[k].reduce((a,b)=>a+b,0),0);
+  kpis('kpis', [[fmt(I.gw[I.fy.indexOf(2030)].toFixed(0))+' GW','Installed solar, FY2030'],
+    [fmt(I.gw.at(-1).toFixed(0))+' GW','Installed solar, FY2047'],
+    ['USD '+invTotal.toFixed(0)+' bn','Factory investment, FY2027 to FY2047'],
+    [vis?'32.3 lakh':'n/a','Manufacturing jobs in FY2047'],
+    [vis?'FY2037':'FY2040','Full value chain made in India']]);
+  kpis('kpis_inv', [['USD '+invTotal.toFixed(0)+' bn','Total, FY2027 to FY2047'],['USD '+(invTotal/21).toFixed(1)+' bn','Average a year'],
+    ['USD 8.4 bn','Invested by PLI plants by June 2026 (official)']]);
+
+  const instSeries = (withBoth) => {
+    const s=[{name:'Installed to March 2026 (MNRE)', type:'line', symbol:'none', lineStyle:{width:2.5,color:C.hist}, itemStyle:{color:C.hist},
+      data: D.history.gw.concat(Array(I.fy.length-1).fill(null))}];
+    ['vision','current_policy'].forEach(k=>{ if(!withBoth && k!==S) return; const d=D.installed[k];
+      s.push({name:LBL[k], type:'line', symbol:'none', lineStyle:{width:3,color:k==='vision'?C.vision:C.cp}, itemStyle:{color:k==='vision'?C.vision:C.cp},
+        data: Array(D.history.fy.length-1).fill(null).concat(d.gw)}); });
+    return s; };
+  draw('c_ov_inst', {xAxis:axisX(allFy), yAxis:axisY('GW'), series:instSeries(true)});
+  draw('c_inst', {xAxis:axisX(allFy), yAxis:axisY('GW'), series:instSeries(true), dataZoom:[{type:'inside'}]});
+  draw('c_add', {xAxis:axisX(I.fy), yAxis:axisY('GW'), series:[{name:LBL[S], type:'bar', data:I.added, itemStyle:{color:vis?C.vision:C.cp, borderRadius:[3,3,0,0]}}]});
+  draw('c_drv', {tooltip:{trigger:'axis',axisPointer:{type:'shadow'}}, grid:{left:150,right:40,top:20,bottom:30},
+    xAxis:{type:'value', splitLine:{lineStyle:{color:'#eef0f2'}}}, yAxis:{type:'category', inverse:true, data:D.drivers.name},
+    legend:{show:false}, series:[{type:'bar', data:D.drivers[S], itemStyle:{color:'#D1A21C', borderRadius:[0,3,3,0]}, label:{show:true,position:'right',formatter:p=>fmt(p.value)+' GW'}}]});
+
+  const cumStages=['installed','modules','cells','wafers','polysilicon'];
+  const cumOpt = {tooltip:{trigger:'axis',axisPointer:{type:'shadow'}}, xAxis:{type:'category', data:Object.keys(D.cumulative).map(y=>'FY'+y)}, yAxis:axisY('GW'),
+    series: cumStages.map((k,i)=>({name:k==='installed'?'Installed solar':LBL[k], type:'bar', itemStyle:{color:C[k]},
+      data:Object.values(D.cumulative).map(r=>r[i])}))};
+  draw('c_ov_cum', cumOpt); draw('c_cum', cumOpt);
+  draw('c_cap', {xAxis:axisX(D.capacity.fy), yAxis:axisY('GW a year'),
+    series:['modules','cells','wafers','polysilicon'].map(k=>({name:LBL[k], type:'line', symbol:'none', lineStyle:{width:2.6,color:C[k]}, itemStyle:{color:C[k]}, data:D.capacity[k]}))});
+
+  const order=['polysilicon','ingots_wafers','cells','modules_csi','modules_thin_film','solar_glass'];
+  draw('c_inv', {xAxis:axisX(inv.fy), yAxis:axisY('USD bn'), series:order.map(k=>({name:LBL[k], type:'bar', stack:'a', itemStyle:{color:C[k]}, data:inv[k]}))});
+  let run=0; const cum=inv.fy.map((_,i)=>{run+=order.reduce((s,k)=>s+inv[k][i],0); return +run.toFixed(2);});
+  draw('c_invcum', {xAxis:axisX(inv.fy), yAxis:axisY('USD bn'), series:[{name:LBL[S], type:'line', areaStyle:{opacity:.12}, symbol:'none',
+    lineStyle:{width:3,color:vis?C.vision:C.cp}, itemStyle:{color:vis?C.vision:C.cp}, data:cum}]});
+
+  const J=D.jobs, js=['modules','cells','wafers','polysilicon','glass','frames','junction_boxes'];
+  draw('c_jobs', {xAxis:axisX(J.fy), yAxis:axisY('Jobs'), series:js.map(k=>({name:LBL[k], type:'bar', stack:'j', itemStyle:{color:C[k]}, data:J[k]}))});
+  draw('c_jobtot', {xAxis:axisX(J.fy), yAxis:axisY('Lakh'), series:[
+    {name:'Direct and indirect', type:'line', symbol:'none', lineStyle:{width:3,color:C.vision}, itemStyle:{color:C.vision}, data:J.total.map(v=>+(v/1e5).toFixed(2))},
+    {name:'Direct', type:'line', symbol:'none', lineStyle:{width:3,color:C.cp}, itemStyle:{color:C.cp}, data:J.direct.map(v=>+(v/1e5).toFixed(2))}]});
+
+  const T=D.trade, tfy=[...T.actual_fy, ...T.fy];
+  draw('c_bill', {xAxis:axisX(tfy), yAxis:axisY('USD bn'), series:[
+    {name:'Actual imports', type:'bar', itemStyle:{color:'#cfd4da'}, data:T.actual.concat(Array(T.fy.length).fill(null))},
+    {name:LBL.vision, type:'line', symbol:'none', lineStyle:{width:3,color:C.vision}, itemStyle:{color:C.vision}, data:Array(T.actual.length).fill(null).concat(T.vision)},
+    {name:LBL.current_policy, type:'line', symbol:'none', lineStyle:{width:3,color:C.cp}, itemStyle:{color:C.cp}, data:Array(T.actual.length).fill(null).concat(T.current_policy)}]});
+  const Dp=D.dependence[S];
+  draw('c_dep', {xAxis:axisX(Dp.fy), yAxis:Object.assign(axisY('%'),{max:100}),
+    series:['cells','wafers','polysilicon'].map(k=>({name:LBL[k], type:'line', symbol:'none', lineStyle:{width:2.6,color:C[k]}, itemStyle:{color:C[k]}, data:Dp[k]}))});
+
+  const W=D.waste[S];
+  draw('c_waste', {xAxis:axisX(W.fy), yAxis:axisY('kt'), series:[
+    {name:'Regular loss', type:'line', symbol:'none', stack:'w', lineStyle:{width:2,color:vis?C.vision:'#7f8a96'}, itemStyle:{color:vis?C.vision:'#7f8a96'}, data:W.lo},
+    {name:'Early loss', type:'line', symbol:'none', stack:'w', lineStyle:{width:2,color:vis?C.vision:'#7f8a96'}, areaStyle:{color:vis?C.vision:'#7f8a96',opacity:.18},
+     itemStyle:{color:vis?C.vision:'#7f8a96'}, data:W.hi.map((v,i)=>v-W.lo[i]),
+     tooltip:{valueFormatter:v=>v}}],
+    tooltip:{trigger:'axis', formatter:p=>`${p[0].axisValue}<br>Regular loss: ${fmt(W.lo[p[0].dataIndex])} kt<br>Early loss: ${fmt(W.hi[p[0].dataIndex])} kt`}});
+
+  document.getElementById('bench').innerHTML = '<tr><th>Indicator</th><th>Year</th><th>Benchmark</th><th>Model</th><th>Source</th><th>Reading</th></tr>' +
+    D.benchmarks.map(r=>`<tr><td>${r.indicator}</td><td>${r.year}</td><td>${r.benchmark}</td><td>${r.model_value}</td><td>${r.source}</td><td>${r.reading}</td></tr>`).join('');
+}
+render();
+window.addEventListener('resize', ()=>Object.values(charts).forEach(c=>c.resize()));
+</script>
+</body>
+</html>
